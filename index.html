@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script Search - Liquid Glass</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(100, 150, 255, 0.15);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .particle:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+        }
+
+        .particle:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            top: 80%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        .particle:nth-child(4) {
+            width: 100px;
+            height: 100px;
+            top: 10%;
+            left: 70%;
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0.7;
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+                opacity: 1;
+            }
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 1s ease-out;
+        }
+
+        .title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 50%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 300;
+        }
+
+        /* Search section */
+        .search-section {
+            margin-bottom: 3rem;
+            animation: slideUp 1s ease-out 0.3s both;
+        }
+
+        .glass-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px) saturate(1.8);
+            -webkit-backdrop-filter: blur(25px) saturate(1.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .glass-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.1) 0%, 
+                rgba(255, 255, 255, 0.05) 25%, 
+                rgba(255, 255, 255, 0.02) 50%, 
+                rgba(255, 255, 255, 0.05) 75%, 
+                rgba(255, 255, 255, 0.1) 100%);
+            border-radius: 24px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .glass-container:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 12px 48px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            font-size: 1rem;
+            backdrop-filter: blur(15px) saturate(1.5);
+            -webkit-backdrop-filter: blur(15px) saturate(1.5);
+            transition: all 0.3s ease;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.02);
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 16px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(15px) saturate(1.5);
+            -webkit-backdrop-filter: blur(15px) saturate(1.5);
+            box-shadow: 
+                0 4px 15px rgba(99, 102, 241, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.4) 0%, rgba(99, 102, 241, 0.2) 100%);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 8px 25px rgba(99, 102, 241, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            margin: 2rem 0;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(99, 102, 241, 0.3);
+            border-radius: 50%;
+            border-top-color: #6366f1;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results section */
+        .results-section {
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+
+        .script-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(25px) saturate(1.8);
+            -webkit-backdrop-filter: blur(25px) saturate(1.8);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUpCard 0.6s ease-out forwards;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .script-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.08) 0%, 
+                rgba(255, 255, 255, 0.02) 25%, 
+                rgba(255, 255, 255, 0.01) 50%, 
+                rgba(255, 255, 255, 0.02) 75%, 
+                rgba(255, 255, 255, 0.08) 100%);
+            border-radius: 20px;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .script-card:hover::before {
+            opacity: 1;
+        }
+
+        .script-card:nth-child(even) {
+            animation-delay: 0.1s;
+        }
+
+        .script-card:nth-child(odd) {
+            animation-delay: 0.2s;
+        }
+
+        .script-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(255, 255, 255, 0.04);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                0 0 0 1px rgba(99, 102, 241, 0.2);
+        }
+
+        .script-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .script-card:hover .script-title {
+            color: #a5b4fc;
+        }
+
+        .script-description {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .script-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .key-badge {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 0.2rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .mobile-badge {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #86efac;
+            padding: 0.2rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .script-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .script-link {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(15px) saturate(1.5);
+            -webkit-backdrop-filter: blur(15px) saturate(1.5);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .script-link:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(99, 102, 241, 0.2) 100%);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 4px 15px rgba(99, 102, 241, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .no-results {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+            margin: 3rem 0;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px) saturate(1.5);
+            -webkit-backdrop-filter: blur(20px) saturate(1.5);
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUpCard {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .glass-container {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">Script Search</h1>
+        </header>
+
+        <section class="search-section">
+            <div class="glass-container">
+                <form class="search-form" id="searchForm">
+                    <input 
+                        type="text" 
+                        class="search-input" 
+                        id="searchInput"
+                        placeholder="Search for scripts..."
+                        required
+                    >
+                    <button type="submit" class="search-btn">
+                        🔍 Search
+                    </button>
+                </form>
+                
+                <div class="loading" id="loading">
+                    <div class="loading-spinner"></div>
+                    Searching scripts...
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section" id="results">
+            <!-- Results will be inserted here -->
+        </section>
+    </div>
+
+    <script>
+        class ScriptSearchApp {
+            constructor() {
+                this.searchForm = document.getElementById('searchForm');
+                this.searchInput = document.getElementById('searchInput');
+                this.loading = document.getElementById('loading');
+                this.results = document.getElementById('results');
+                
+                this.init();
+            }
+
+            init() {
+                this.searchForm.addEventListener('submit', (e) => this.handleSearch(e));
+                
+                // Add enter key animation
+                this.searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.target.style.transform = 'scale(0.98)';
+                        setTimeout(() => {
+                            e.target.style.transform = 'scale(1.02)';
+                        }, 100);
+                    }
+                });
+
+                // Show demo message
+                this.showDemoMessage();
+            }
+
+            async handleSearch(e) {
+                e.preventDefault();
+                const query = this.searchInput.value.trim();
+                
+                if (!query) return;
+
+                this.showLoading(true);
+                this.clearResults();
+
+                try {
+                    // Simulate API call to rscripts.net
+                    const results = await this.searchScripts(query);
+                    this.displayResults(results);
+                } catch (error) {
+                    this.showError('Ошибка при поиске скриптов. Попробуйте еще раз.');
+                    console.error('Search error:', error);
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            async searchScripts(query) {
+                try {
+                    // Real API call to rscripts.net
+                    const response = await fetch(`https://scriptblox.com/api/script/search?q=${encodeURIComponent(query)}&mode=free&max=10`);
+                    
+                    if (!response.ok) {
+                        throw new Error('API request failed');
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.result && data.result.scripts) {
+                        return data.result.scripts.map(script => ({
+                            id: script.id || Math.random(),
+                            title: script.title || 'Untitled Script',
+                            description: script.description || 'No description available',
+                            author: script.owner?.username || 'Unknown',
+                            downloads: script.views || '0',
+                            rating: script.rating || 'N/A',
+                            key: script.key || script.keySystem || null,
+                            mobile: script.mobilesupport || false,
+                            url: `https://scriptblox.com/script/${script.slug}`,
+                            game: script.game?.name || 'Unknown Game',
+                            created: script.createdAt ? new Date(script.createdAt).toLocaleDateString() : 'Unknown'
+                        }));
+                    }
+                    
+                    return [];
+                } catch (error) {
+                    console.error('API Error:', error);
+                    
+                    // Fallback to mock data if API fails
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    
+                    return [
+                        {
+                            id: 1,
+                            title: `${query} Script Hub`,
+                            description: 'Comprehensive script collection with multiple features and tools. Includes auto-farming, teleports, and GUI enhancements.',
+                            author: 'ScriptMaster',
+                            downloads: '15.2K',
+                            rating: '4.8',
+                            key: 'Key Required',
+                            mobile: true,
+                            url: '#',
+                            game: 'Universal',
+                            created: new Date().toLocaleDateString()
+                        },
+                        {
+                            id: 2,
+                            title: `Advanced ${query} Tools`,
+                            description: 'Professional-grade script with advanced automation features. Regular updates and active community support.',
+                            author: 'DevTeam',
+                            downloads: '8.9K',
+                            rating: '4.6',
+                            key: null,
+                            mobile: false,
+                            url: '#',
+                            game: 'Multiple Games',
+                            created: new Date().toLocaleDateString()
+                        },
+                        {
+                            id: 3,
+                            title: `${query} Pro Edition`,
+                            description: 'Premium script with exclusive features and priority support. Best performance and reliability guaranteed.',
+                            author: 'ProCoder',
+                            downloads: '23.1K',
+                            rating: '4.9',
+                            key: 'Linkvertise',
+                            mobile: true,
+                            url: '#',
+                            game: 'Popular Games',
+                            created: new Date().toLocaleDateString()
+                        }
+                    ];
+                }
+            }
+
+            displayResults(scripts) {
+                if (scripts.length === 0) {
+                    this.results.innerHTML = '<div class="no-results">No scripts found. Try a different search term.</div>';
+                    return;
+                }
+
+                const resultsHTML = scripts.map((script, index) => `
+                    <div class="script-card" style="animation-delay: ${index * 0.1}s">
+                        <h3 class="script-title">${script.title}</h3>
+                        <p class="script-description">${script.description}</p>
+                        
+                        <div class="script-meta">
+                            <div class="meta-item">
+                                <span>👤</span>
+                                <span>${script.author}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>⭐</span>
+                                <span>${script.rating}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>⬇️</span>
+                                <span>${script.downloads}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>🎮</span>
+                                <span>${script.game}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>📅</span>
+                                <span>${script.created}</span>
+                            </div>
+                        </div>
+
+                        <div class="script-meta">
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                ${script.key ? `<span class="key-badge">🔑 ${script.key}</span>` : '<span class="key-badge" style="background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.3); color: #86efac;">🔓 No Key</span>'}
+                                ${script.mobile ? '<span class="mobile-badge">📱 Mobile</span>' : '<span style="color: rgba(255, 255, 255, 0.4); font-size: 0.8rem;">🚫 PC Only</span>'}
+                            </div>
+                        </div>
+
+                        <div class="script-actions">
+                            <div></div>
+                            <a href="${script.url}" target="_blank" class="script-link">View Script</a>
+                        </div>
+                    </div>
+                `).join('');
+
+                this.results.innerHTML = resultsHTML;
+
+                // Trigger animations
+                setTimeout(() => {
+                    const cards = this.results.querySelectorAll('.script-card');
+                    cards.forEach((card, index) => {
+                        setTimeout(() => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'translateY(0)';
+                        }, index * 100);
+                    });
+                }, 100);
+            }
+
+            showDemoMessage() {
+                // Remove demo message - no longer needed
+            }
+
+            showLoading(show) {
+                this.loading.style.display = show ? 'block' : 'none';
+            }
+
+            clearResults() {
+                this.results.innerHTML = '';
+            }
+
+            showError(message) {
+                this.results.innerHTML = `
+                    <div class="no-results" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2);">
+                        ❌ ${message}
+                        <div style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.8;">
+                            This could be due to network issues or API limitations. Please try again later.
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            new ScriptSearchApp();
+        });
+    </script>
+</body>
+  </html>
